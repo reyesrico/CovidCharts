@@ -14,6 +14,19 @@ test('lockfile excludes the vulnerable TensorFlow CLI dependency chain', async (
   }
 });
 
+test('lockfile excludes minimatch versions affected by CVE-2026-118764', async () => {
+  const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  const minimatchPackages = Object.entries(lock.packages).filter(([path]) => path.endsWith('/node_modules/minimatch') || path === 'node_modules/minimatch');
+  assert.ok(minimatchPackages.length > 0);
+  for (const [path, { version }] of minimatchPackages) {
+    const [major, minor, patch] = version.split('.').map(Number);
+    assert.ok(
+      major < 7 || major > 11 || (major === 11 && (minor > 0 || patch >= 1)),
+      `${path}@${version} is affected by CVE-2026-118764 (>=7.0.0 <11.0.1)`,
+    );
+  }
+});
+
 test('runtime declarations stay synchronized with the lockfile and Node default', async () => {
   const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
