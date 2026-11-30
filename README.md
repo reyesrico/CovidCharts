@@ -61,6 +61,10 @@ TensorFlow runtime modules are pinned to the same version. The umbrella
 `argparse` 1 and `sprintf-js`, which has no patched release for CVE-2026-97058.
 Both prediction components use the shared runtime in `src/helpers/tensorflow.js`.
 
+TypeScript ESLint 8.74+ uses minimatch 11.0.1+, which fixes CVE-2026-118764.
+The dependency regression tests reject all affected minimatch versions
+(`>=7.0.0 <11.0.1`); the separate 3.x copies are outside that advisory's range.
+
 ---
 
 ## Flatten-Curve Examples
